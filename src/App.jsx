@@ -132,7 +132,7 @@ function useViewport() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return { width: w, isDesktop: w >= 900, isTablet: w >= 640 };
+  return { width: w, isDesktop: w >= 900, isTablet: w >= 640, isXL: w >= 1400, isUltra: w >= 1800 };
 }
 
 export default function App() {
@@ -146,7 +146,8 @@ export default function App() {
   const [sheetsStatus, setSheetsStatus] = useState("idle");
   const sentRef = useRef(false);
   const containerRef = useRef(null);
-  const { isDesktop } = useViewport();
+  const { isDesktop, isXL, isUltra } = useViewport();
+  const containerMaxWidth = isUltra ? 1600 : isXL ? 1320 : 1100;
 
   useEffect(() => {
     if (screen === "quiz") {
@@ -297,7 +298,7 @@ export default function App() {
     return (
       <div style={{ minHeight: "100vh", background: palette.bgGradient, fontFamily: baseFont, color: palette.text, position: "relative", overflow: "hidden" }}>
         <DecorativeBlobs />
-        <div style={{ maxWidth: 1100, margin: "0 auto", padding: isDesktop ? "80px 48px" : "48px 20px", display: "grid", gridTemplateColumns: isDesktop ? "1fr 1fr" : "1fr", gap: isDesktop ? 64 : 32, alignItems: "center", position: "relative", zIndex: 1 }}>
+        <div style={{ maxWidth: containerMaxWidth, margin: "0 auto", padding: isDesktop ? "80px 48px" : "48px 20px", display: "grid", gridTemplateColumns: isDesktop ? "1fr 1fr" : "1fr", gap: isDesktop ? 64 : 32, alignItems: "center", position: "relative", zIndex: 1 }}>
 
           <div style={{ textAlign: isDesktop ? "left" : "center" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 100, background: "rgba(124,152,133,0.12)", color: palette.primaryDark, fontSize: 12, fontWeight: 600, letterSpacing: "0.5px", marginBottom: 24 }}>
@@ -364,7 +365,7 @@ export default function App() {
     return (
       <div style={{ minHeight: "100vh", background: palette.bgGradient, fontFamily: baseFont, color: palette.text, display: "flex", flexDirection: "column" }}>
         <div style={{ position: "sticky", top: 0, zIndex: 10, background: palette.bg, borderBottom: `1px solid ${palette.border}`, padding: "14px 20px", boxShadow: "0 1px 12px rgba(43,42,53,0.04)" }}>
-          <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", gap: isDesktop ? 24 : 12 }}>
+          <div style={{ maxWidth: containerMaxWidth, margin: "0 auto", display: "flex", alignItems: "center", gap: isDesktop ? 24 : 12 }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: palette.text, whiteSpace: "nowrap" }}>
               {Math.round(progressPct)}%
             </div>
@@ -378,9 +379,9 @@ export default function App() {
         </div>
 
         <div ref={containerRef} style={{ flex: 1, padding: isDesktop ? "48px 48px 120px" : "32px 20px 120px" }}>
-          <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isDesktop ? "240px 1fr" : "1fr", gap: isDesktop ? 48 : 0 }}>
+          <div style={{ maxWidth: containerMaxWidth, margin: "0 auto", display: "grid", gridTemplateColumns: isDesktop ? (isXL ? "280px 1fr" : "240px 1fr") : "1fr", gap: isDesktop ? (isXL ? 80 : 48) : 0 }}>
 
-            {isDesktop && <SubscaleNav subscales={subscales} current={currentSubscale} answers={answers} onJump={(i) => i <= currentSubscale && setCurrentSubscale(i)} />}
+            {isDesktop && <SubscaleNav subscales={subscales} current={currentSubscale} answers={answers} onJump={(i) => i <= currentSubscale && setCurrentSubscale(i)} isXL={isXL} />}
 
             <div>
               <div style={{ marginBottom: 32, opacity: animatingIn ? 0 : 1, transform: animatingIn ? "translateY(12px)" : "translateY(0)", transition: "all 0.4s ease" }}>
@@ -442,7 +443,7 @@ export default function App() {
         </div>
 
         <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, padding: "16px 20px", background: "linear-gradient(transparent, rgba(250,250,247,0.98) 30%)", zIndex: 20 }}>
-          <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ maxWidth: containerMaxWidth, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <button onClick={prevSubscale} disabled={currentSubscale === 0}
               style={{ padding: "12px 24px", borderRadius: 10, border: `1px solid ${palette.border}`, background: palette.surface, color: currentSubscale === 0 ? palette.textSubtle : palette.text, fontSize: 14, cursor: currentSubscale === 0 ? "default" : "pointer", fontWeight: 500, opacity: currentSubscale === 0 ? 0.5 : 1 }}>
               ← Anterior
@@ -469,7 +470,7 @@ export default function App() {
     return (
       <div style={{ minHeight: "100vh", background: palette.bgGradient, fontFamily: baseFont, color: palette.text, padding: isDesktop ? "64px 48px" : "40px 20px", position: "relative", overflow: "hidden" }}>
         <DecorativeBlobs />
-        <div style={{ maxWidth: 1100, margin: "0 auto", position: "relative", zIndex: 1 }}>
+        <div style={{ maxWidth: containerMaxWidth, margin: "0 auto", position: "relative", zIndex: 1 }}>
 
           <div style={{ textAlign: "center", marginBottom: 40, animation: "fadeUp 0.6s ease" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 100, background: `${severity.color}18`, color: severity.color, fontSize: 12, fontWeight: 700, letterSpacing: "0.5px", marginBottom: 16, textTransform: "uppercase" }}>
@@ -600,7 +601,7 @@ function Field({ label, value, onChange, placeholder, type = "text" }) {
   );
 }
 
-function SubscaleNav({ subscales, current, answers, onJump }) {
+function SubscaleNav({ subscales, current, answers, onJump, isXL }) {
   return (
     <nav style={{ position: "sticky", top: 100, alignSelf: "flex-start" }}>
       <p style={{ color: palette.textMuted, fontSize: 11, fontWeight: 700, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: "1.5px" }}>Sua jornada</p>
