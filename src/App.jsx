@@ -363,7 +363,7 @@ export default function App() {
 
     return (
       <div style={{ minHeight: "100vh", background: palette.bgGradient, fontFamily: baseFont, color: palette.text, display: "flex", flexDirection: "column" }}>
-        <div style={{ position: "sticky", top: 0, zIndex: 10, background: "rgba(250,250,247,0.85)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${palette.border}`, padding: "14px 20px" }}>
+        <div style={{ position: "sticky", top: 0, zIndex: 10, background: palette.bg, borderBottom: `1px solid ${palette.border}`, padding: "14px 20px", boxShadow: "0 1px 12px rgba(43,42,53,0.04)" }}>
           <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", gap: isDesktop ? 24 : 12 }}>
             <div style={{ fontSize: 14, fontWeight: 600, color: palette.text, whiteSpace: "nowrap" }}>
               {Math.round(progressPct)}%
